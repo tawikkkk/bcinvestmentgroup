@@ -1,0 +1,3 @@
+#!/bin/bash
+# restart_remote.sh
+ssh -p 65002 -o StrictHostKeyChecking=no u956669014@145.79.25.138 "cp ~/domains/bcinvestmentgroup.online/public_html/public/js/*.js ~/domains/bcinvestmentgroup.online/public_html/js/ && cp ~/domains/bcinvestmentgroup.online/public_html/public/css/*.css ~/domains/bcinvestmentgroup.online/public_html/css/ && cp ~/domains/bcinvestmentgroup.online/public_html/public/index.html ~/domains/bcinvestmentgroup.online/public_html/index.html && chmod +x ~/domains/bcinvestmentgroup.online/public_html/start_server.sh && bash ~/domains/bcinvestmentgroup.online/public_html/start_server.sh"

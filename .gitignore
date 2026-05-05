@@ -2,4 +2,9 @@ node_modules/
 data/
 .env
 *.db
+*.sqlite
+*.log
+*.diff
+ssh/
+scratch/
 .DS_Store

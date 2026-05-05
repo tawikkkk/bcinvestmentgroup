@@ -1,0 +1,1 @@
+<?php $ch = curl_init("http://127.0.0.1:3000/api/health"); curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); $res = curl_exec($ch); if($res === false) echo "Error: " . curl_error($ch); else echo "Success: " . $res; curl_close($ch);

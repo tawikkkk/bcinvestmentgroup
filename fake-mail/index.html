@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostNumber | Virtual Verification Service</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <span class="icon">📱</span>
+                <h1>GhostNumber</h1>
+            </div>
+            <div class="status-badge">
+                <span class="pulse"></span> Online
+            </div>
+        </header>
+
+        <main>
+            <section class="generator-card">
+                <div class="card-header">
+                    <h2>Your Virtual Number</h2>
+                    <p>Use it to receive (simulated) SMS verification codes.</p>
+                </div>
+                
+                <div class="email-display-group">
+                    <div class="email-input-wrapper">
+                        <div class="email-box" id="number-addr">loading...</div>
+                        <div class="domain-selector-wrapper">
+                            <select id="domain-select" class="domain-dropdown">
+                                <option value="MY" selected>🇲🇾 Malaysia (+60)</option>
+                                <option value="US">🇺🇸 USA (+1)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-icon" id="copy-btn" title="Copy to Clipboard">
+                            <span class="btn-text">COPY</span>
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
+                        </button>
+                        <button class="btn-icon btn-refresh" id="refresh-btn" title="Generate New">
+                            <span class="btn-text">NEW</span>
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="expiry-bar">
+                    <div class="expiry-progress" id="timer-progress"></div>
+                    <span class="expiry-text">Expires in <span id="timer-text">10:00</span></span>
+                </div>
+            </section>
+
+            <section class="inbox-card">
+                <div class="inbox-header">
+                    <h3>Simulated SMS Inbox</h3>
+                    <button class="btn-text-link" id="force-refresh">Request Code</button>
+                </div>
+                
+                <div class="inbox-list" id="inbox-container">
+                    <!-- Messages will appear here -->
+                    <div class="empty-state">
+                        <div class="empty-icon">📥</div>
+                        <p>Waiting for incoming emails...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 GhostMail Premium Services. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast">Address Copied!</div>
+
+    <script src="script.js"></script>
+</body>
+</html>

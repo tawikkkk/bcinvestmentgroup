@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adelia Detailing | Dashboard</title>
+    <link rel="stylesheet" href="/adelia-detailing/adelia_v102.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body :class="{ 'dark-mode': darkMode }">
+    <div id="app" v-cloak>
+        <!-- Login Overlay -->
+        <div v-if="!isLoggedIn" class="login-overlay">
+            <div class="login-card glass">
+                <div class="login-header">
+                    <div class="logo-circle">
+                        <i class="fas fa-car-wash"></i>
+                    </div>
+                    <h1>Adelia Detailing</h1>
+                    <p>Management System</p>
+                </div>
+                <div class="login-body">
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" v-model="loginForm.email" class="form-control" placeholder="admin@adelia.com" @keyup.enter="login">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" v-model="loginForm.password" class="form-control" placeholder="••••••••" @keyup.enter="login">
+                    </div>
+                    <div v-if="loginError" class="error-msg">{{ loginError }}</div>
+                </div>
+                <div class="modal-footer">
+                    <button @click="login" :disabled="isLoggingIn" class="btn-primary lg btn-block">
+                        <span v-if="isLoggingIn"><i class="fas fa-spinner fa-spin"></i> Logging in...</span>
+                        <span v-else>Login to Dashboard</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Layout -->
+        <div v-else class="app-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar glass" :class="{ collapsed: sidebarCollapsed }">
+                <div class="sidebar-header">
+                    <div class="logo-icon"><i class="fas fa-car-clean"></i></div>
+                    <span class="logo-text">Adelia</span>
+                    <button @click="sidebarCollapsed = !sidebarCollapsed" class="toggle-btn">
+                        <i class="fas" :class="sidebarCollapsed ? 'fa-chevron-right' : 'fa-chevron-left'"></i>
+                    </button>
+                </div>
+                <nav class="sidebar-nav">
+                    <button v-for="item in menuItems" 
+                            :key="item.id" 
+                            @click="navigate(item.path, item.id)"
+                            :class="{ active: currentView === item.id }"
+                            class="nav-item">
+                        <i :class="item.icon"></i>
+                        <span>{{ t(item.id) }}</span>
+                    </button>
+                </nav>
+                <div class="sidebar-footer">
+                    <button @click="logout" class="nav-item logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>{{ t('logout') }}</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <header class="top-bar glass">
+                    <div class="page-info">
+                        <h2>{{ currentTitle }}</h2>
+                        <p class="text-muted">{{ todayDate }}</p>
+                    </div>
+                    <div class="top-actions">
+                        <div class="search-box glass-input">
+                            <i class="fas fa-search"></i>
+                            <input type="text" v-model="searchQuery" :placeholder="t('search') || 'Search anything...'">
+                        </div>
+                        <button @click="toggleLocale" class="icon-btn glass">
+                            <i class="fas fa-globe"></i>
+                            <span>{{ locale.toUpperCase() }}</span>
+                        </button>
+                        <button @click="darkMode = !darkMode" class="icon-btn glass">
+                            <i class="fas" :class="darkMode ? 'fa-sun' : 'fa-moon'"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="content-body">
+                    <!-- Dashboard View -->
+                    <div v-if="currentView === 'dashboard'" class="dashboard-view">
+                        <div class="stats-grid">
+                            <div class="stat-card glass primary">
+                                <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+                                <div class="stat-info">
+                                    <label>{{ t('sales_month') }}</label>
+                                    <h3>RM {{ stats.totalSalesMonth?.toFixed(2) }}</h3>
+                                </div>
+                            </div>
+                            <div class="stat-card glass success">
+                                <div class="stat-icon"><i class="fas fa-car-side"></i></div>
+                                <div class="stat-info">
+                                    <label>{{ t('all_cars') }}</label>
+                                    <h3>{{ stats.totalCarsMonth }}</h3>
+                                </div>
+                            </div>
+                            <div class="stat-card glass warning">
+                                <div class="stat-icon"><i class="fas fa-star"></i></div>
+                                <div class="stat-info">
+                                    <label>{{ t('top_service') }}</label>
+                                    <h3>{{ stats.topService?.nama_service || '-' }}</h3>
+                                </div>
+                            </div>
+                            <div class="stat-card glass danger">
+                                <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                                <div class="stat-info">
+                                    <label>{{ t('top_staff') }}</label>
+                                    <h3>{{ stats.topWorker?.nama || '-' }}</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-grid">
+                            <div class="chart-container glass">
+                                <div class="card-header">
+                                    <h3>{{ t('sales_trend') }}</h3>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <canvas id="salesChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="recent-list glass">
+                                <div class="card-header">
+                                    <h3>{{ t('recent_tx') }}</h3>
+                                    <button @click="openPOS" class="btn-primary sm">{{ t('add_new') }}</button>
+                                </div>
+                                <div class="tx-list">
+                                    <div v-for="tx in transactions.slice(0, 8)" :key="tx.id" class="tx-item">
+                                        <div class="tx-info">
+                                            <span class="tx-service">{{ tx.service_type === 'Carwash' ? tx.nama_jenis_kereta : 'Carpet Wash' }}</span>
+                                            <span class="tx-time">{{ formatTime(tx.created_at) }}</span>
+                                        </div>
+                                        <div class="tx-price">RM {{ tx.total_price.toFixed(2) }}</div>
+                                    </div>
+                                    <div v-if="transactions.length === 0" class="empty-state">
+                                        <img src="/adelia-detailing/no-data.png" alt="No Data">
+                                        <p>{{ t('no_data') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generic Table View -->
+                    <div v-else class="table-view glass">
+                        <div class="table-header">
+                            <div class="header-left">
+                                <h3>{{ currentTitle }}</h3>
+                                <div v-if="currentView === 'salaries'" class="salary-filters">
+                                    <select v-model="salaryFilter.month" @change="fetchSalaries(salaryFilter.month, salaryFilter.year)" class="form-control sm">
+                                        <option v-for="m in 12" :key="m" :value="m">{{ getMonthName(m) }}</option>
+                                    </select>
+                                    <select v-model="salaryFilter.year" @change="fetchSalaries(salaryFilter.month, salaryFilter.year)" class="form-control sm">
+                                        <option :value="2024">2024</option>
+                                        <option :value="2025">2025</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button @click="addItem" class="btn-primary">
+                                <i class="fas fa-plus"></i> {{ t('add_new') }}
+                            </button>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr v-if="currentView === 'sales'">
+                                        <th>Date</th>
+                                        <th>Service Type</th>
+                                        <th>Details</th>
+                                        <th>Workers</th>
+                                        <th>Total (RM)</th>
+                                        <th>Action</th>
+                                    </tr>
+                                    <tr v-else-if="currentView === 'salaries'">
+                                        <th>Staff Name</th>
+                                        <th>Basic/Rate</th>
+                                        <th>Cars Handled</th>
+                                        <th>Bonus/Fine</th>
+                                        <th>Total Pay</th>
+                                        <th>Action</th>
+                                    </tr>
+                                    <tr v-else-if="currentView === 'stock'">
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Quantity</th>
+                                        <th>Unit</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                    <tr v-else>
+                                        <th v-for="col in columns" :key="col.key">{{ col.label }}</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="item in filteredItems" :key="item.id">
+                                        <!-- Transactions Custom Row -->
+                                        <template v-if="currentView === 'sales'">
+                                            <td>{{ formatDate(item.created_at) }}</td>
+                                            <td><span class="badge" :class="item.service_type === 'Carwash' ? 'blue' : 'purple'">{{ item.service_type }}</span></td>
+                                            <td>
+                                                <div class="tx-details">
+                                                    <strong>{{ item.nama_jenis_kereta || item.carpet_size + ' ' + item.carpet_thickness }}</strong>
+                                                    <small v-if="item.selected_services">{{ item.selected_services }}</small>
+                                                    <small v-if="item.measurement_sqft">{{ item.measurement_sqft }} sqft | {{ item.delivery_method }}</small>
+                                                </div>
+                                            </td>
+                                            <td>{{ item.worker_names }}</td>
+                                            <td class="bold">RM {{ item.total_price.toFixed(2) }}</td>
+                                        </template>
+
+                                        <!-- Salaries Custom Row -->
+                                        <template v-else-if="currentView === 'salaries'">
+                                            <td>
+                                                <div class="worker-cell">
+                                                    <strong>{{ item.nama }}</strong>
+                                                    <small>{{ item.jenis_gaji }}</small>
+                                                </div>
+                                            </td>
+                                            <td>RM {{ item.jenis_gaji === 'per_kereta' ? item.gaji_per_kereta + '/car' : item.gaji_bulanan + '/mo' }}</td>
+                                            <td>{{ item.total_kereta }}</td>
+                                            <td :class="item.adjustment_total < 0 ? 'text-danger' : 'text-success'">
+                                                RM {{ item.adjustment_total || 0 }}
+                                            </td>
+                                            <td class="bold">RM {{ item.total_gaji?.toFixed(2) }}</td>
+                                        </template>
+
+                                        <!-- Stocks Custom Row -->
+                                        <template v-else-if="currentView === 'stock'">
+                                            <td>{{ item.nama_item }}</td>
+                                            <td>{{ item.kategori }}</td>
+                                            <td class="bold">{{ item.quantity }}</td>
+                                            <td>{{ item.unit }}</td>
+                                            <td>
+                                                <span class="status-pill" :class="item.quantity < 5 ? 'low' : 'ok'">
+                                                    {{ item.quantity < 5 ? 'Low Stock' : 'Stable' }}
+                                                </span>
+                                            </td>
+                                        </template>
+
+                                        <!-- Default Column Loop -->
+                                        <template v-else>
+                                            <td v-for="col in columns" :key="col.key">{{ item[col.key] }}</td>
+                                        </template>
+
+                                        <td class="actions-cell">
+                                            <button @click="editItem(item)" class="icon-btn edit"><i class="fas fa-edit"></i></button>
+                                            <button @click="confirmDelete(currentView, item.id)" class="icon-btn delete"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="filteredItems.length === 0">
+                                        <td :colspan="10" class="empty-cell">
+                                            <p>{{ t('no_data') }}</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- POS Modal -->
+        <div v-if="showPOS" class="modal-overlay">
+            <div class="modal-card pos-modal glass">
+                <div class="modal-header">
+                    <h2>{{ t('complete_tx') }}</h2>
+                    <button @click="showPOS = false" class="close-btn">&times;</button>
+                </div>
+                <div class="pos-content">
+                    <!-- Step 0: Service Type Selection -->
+                    <div v-if="posStep === 0" class="pos-step">
+                        <label>{{ t('select_service_type') || 'Select Service Type' }}</label>
+                        <div class="option-grid large">
+                            <div @click="setPOSServiceType('Carwash')" class="option-card type-card">
+                                <i class="fas fa-car-side"></i>
+                                <span>Carwash Service</span>
+                            </div>
+                            <div @click="setPOSServiceType('Carpetwash')" class="option-card type-card">
+                                <i class="fas fa-rug"></i>
+                                <span>Carpet Wash Service</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Specific Details -->
+                    <div v-if="posStep === 1">
+                        <!-- Carwash Specifics -->
+                        <div v-if="posData.service_type === 'Carwash'" class="pos-step">
+                            <label>{{ t('select_category') || 'Car Category' }}</label>
+                            <div class="option-grid">
+                                <div v-for="t_item in carTypes" 
+                                     :key="t_item.id" 
+                                     @click="posData.car_type = t_item"
+                                     :class="{ active: posData.car_type?.id === t_item.id }"
+                                     class="option-card">
+                                    <i v-if="t_item.nama_jenis_kereta.includes('Motor')" class="fas fa-motorcycle"></i>
+                                    <i v-else-if="t_item.nama_jenis_kereta.includes('Sedan')" class="fas fa-car"></i>
+                                    <i v-else-if="t_item.nama_jenis_kereta.includes('SUV')" class="fas fa-car-side"></i>
+                                    <i v-else class="fas fa-truck-pickup"></i>
+                                    <span>{{ t_item.nama_jenis_kereta }}</span>
+                                    <span class="price-tag">RM {{ t_item.harga_default }}</span>
+                                </div>
+                            </div>
+                            
+                            <label class="mt-4">{{ t('add_ons') || 'Add-ons (Optional)' }}</label>
+                            <div class="option-grid services">
+                                <div v-for="s in services" 
+                                     :key="s.id" 
+                                     @click="togglePOSService(s)"
+                                     :class="{ active: isServiceSelected(s) }"
+                                     class="option-card mini">
+                                    <span>{{ s.nama_service }}</span>
+                                    <span class="price-tag small">RM {{ s.base_harga }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Carpet Wash Specifics -->
+                        <div v-if="posData.service_type === 'Carpetwash'" class="pos-step">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Carpet Size</label>
+                                    <div class="toggle-group">
+                                        <button v-for="sz in ['Small', 'Medium', 'Large']" @click="posData.carpet_size = sz" :class="{ active: posData.carpet_size === sz }">{{ sz }}</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Thickness</label>
+                                    <div class="toggle-group">
+                                        <button v-for="th in ['Thin', 'Thick']" @click="posData.carpet_thickness = th" :class="{ active: posData.carpet_thickness === th }">{{ th }}</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label>Measurement (sqft)</label>
+                                <input type="number" v-model.number="posData.sqft" class="form-control lg" step="0.1" placeholder="Enter sqft">
+                                <small class="text-muted">Rate: {{ posData.carpet_thickness === 'Thin' ? 'RM 1.20' : 'RM 1.40' }} / sqft</small>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label>Service Method</label>
+                                <div class="toggle-group full">
+                                    <button @click="posData.delivery_method = 'Pickup'" :class="{ active: posData.delivery_method === 'Pickup' }"><i class="fas fa-truck"></i> Pickup</button>
+                                    <button @click="posData.delivery_method = 'Doorstep'" :class="{ active: posData.delivery_method === 'Doorstep' }"><i class="fas fa-door-open"></i> Doorstep</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Worker Assignment -->
+                    <div v-if="posStep === 2" class="pos-step">
+                        <label>{{ t('select_workers') }}</label>
+                        <div class="worker-text-grid">
+                            <div v-for="w in workers" 
+                                 :key="w.id" 
+                                 @click="togglePOSWorker(w.id)"
+                                 :class="{ active: posData.worker_ids.includes(w.id) }"
+                                 class="worker-text-card">
+                                <span>{{ w.nama }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer pos-footer">
+                    <div class="pos-total">
+                        <label>{{ t('total') }}</label>
+                        <span>RM {{ calculatePOSTotal.toFixed(2) }}</span>
+                    </div>
+                    <div class="pos-actions">
+                        <button v-if="posStep > 0" @click="posStep--" class="btn-secondary">{{ t('back') || 'Back' }}</button>
+                        <button v-if="posStep < 2" @click="posStep++" :disabled="posStep === 1 && !isPOSValid" class="btn-primary">Next</button>
+                        <button v-if="posStep === 2" @click="submitTransaction" :disabled="!isPOSValid" class="btn-primary">
+                            {{ t('complete_tx') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generic Management Modal -->
+        <div v-if="showModal" class="modal-overlay">
+            <div class="modal-card glass">
+                <div class="modal-header">
+                    <h2>{{ isEditing ? t('edit') : t('add_new') }} {{ currentTitle }}</h2>
+                    <button @click="showModal = false" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Dynamic forms based on currentView -->
+                    <div v-if="currentView === 'car-types'" class="form-grid">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input v-model="form.nama_jenis_kereta" class="form-control" placeholder="e.g. Proton Saga">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select v-model="form.kategori" class="form-control">
+                                <option>Small</option><option>Medium</option><option>Large</option><option>Extra Large</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Base Price (RM)</label>
+                            <input type="number" v-model="form.harga_default" class="form-control">
+                        </div>
+                    </div>
+
+                    <div v-if="currentView === 'services'" class="form-grid">
+                        <div class="form-group">
+                            <label>Service Name</label>
+                            <input v-model="form.nama_service" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select v-model="form.category_id" class="form-control">
+                                <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.nama_kategori }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Base Price (RM)</label>
+                            <input type="number" v-model="form.base_harga" class="form-control">
+                        </div>
+                    </div>
+
+                    <div v-if="currentView === 'workers'" class="form-grid">
+                        <div class="form-group">
+                            <label>Staff Name</label>
+                            <input v-model="form.nama" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input v-model="form.no_phone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Salary Type</label>
+                            <select v-model="form.jenis_gaji" class="form-control">
+                                <option value="per_kereta">Per Car</option>
+                                <option value="bulanan">Monthly</option>
+                            </select>
+                        </div>
+                        <div v-if="form.jenis_gaji === 'per_kereta'" class="form-group">
+                            <label>Rate Per Car (RM)</label>
+                            <input type="number" v-model="form.gaji_per_kereta" class="form-control">
+                        </div>
+                        <div v-else class="form-group">
+                            <label>Monthly Salary (RM)</label>
+                            <input type="number" v-model="form.gaji_bulanan" class="form-control">
+                        </div>
+                    </div>
+
+                    <div v-if="currentView === 'stock'" class="stock-update-form">
+                        <div class="current-stock">
+                            <label>Current Stock</label>
+                            <h3>{{ form.quantity }} {{ form.unit }}</h3>
+                        </div>
+                        <div class="update-action">
+                            <label>Adjust Stock (+ / -)</label>
+                            <input type="number" v-model.number="stockUpdateVal" class="form-control lg" placeholder="e.g. 5 or -2">
+                        </div>
+                    </div>
+
+                    <div v-if="currentView === 'categories'" class="form-group">
+                        <label>Category Name</label>
+                        <input v-model="form.nama_kategori" class="form-control">
+                    </div>
+
+                    <div v-if="currentView === 'salaries'" class="form-grid">
+                        <div class="form-group">
+                            <label>Select Staff</label>
+                            <select v-model="form.worker_id" class="form-control">
+                                <option v-for="w in workers" :key="w.id" :value="w.id">{{ w.nama }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Adjustment Type</label>
+                            <select v-model="form.type" class="form-control">
+                                <option>Bonus</option>
+                                <option>Fine</option>
+                                <option>Advance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount (RM)</label>
+                            <input type="number" v-model="form.amount" class="form-control">
+                        </div>
+                        <div class="form-group full">
+                            <label>Remarks</label>
+                            <textarea v-model="form.remarks" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button @click="showModal = false" class="btn-secondary">{{ t('cancel') }}</button>
+                    <button @click="saveForm" class="btn-primary">{{ t('save') }}</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div v-if="deleteModal.show" class="modal-overlay">
+            <div class="modal-card sm glass">
+                <div class="modal-header">
+                    <h2>{{ t('confirm_del') }}</h2>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-exclamation-triangle warning-icon"></i>
+                    <p>{{ t('confirm_msg') }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button @click="deleteModal.show = false" class="btn-secondary">{{ t('cancel') }}</button>
+                    <button @click="executeDelete" class="btn-danger">{{ t('delete') }}</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Notifications -->
+        <transition name="fade">
+            <div v-if="notification" class="notification glass" :class="notification.type">
+                <i class="fas" :class="notification.type === 'success' ? 'fa-check-circle' : 'fa-info-circle'"></i>
+                <span>{{ notification.message }}</span>
+            </div>
+        </transition>
+    </div>
+
+    <script src="/adelia-detailing/adelia_v102.js"></script>
+</body>
+</html>

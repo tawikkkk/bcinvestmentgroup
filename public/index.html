@@ -1,22 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Investment Management System - Manage deposits, withdrawals, and track your portfolio">
-  <title>InvestFlow — Investment Management</title>
+  <meta name="description"
+    content="BC Invest Asia - Secure wealth management and investment system in Malaysia. Track your portfolio, deposits, and growth with ease.">
+  <meta name="keywords"
+    content="investment platform malaysia, wealth management system, small capital investment, BC Invest Asia">
+  <title>BC Invest Asia — Secure Investment & Wealth Management Malaysia</title>
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bcinvestmentgroup.online/">
+  <meta property="og:title" content="BC Invest Asia — Secure Investment Malaysia">
+  <meta property="og:description"
+    content="Manage your wealth smarter. The most transparent and easy-to-use investment management system in Malaysia.">
+  <meta property="og:image" content="https://bcinvestmentgroup.online/og-logo.png?v=2">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://bcinvestmentgroup.online/">
+  <meta property="twitter:title" content="BC Invest Asia — Secure Investment Malaysia">
+  <meta property="twitter:description"
+    content="Manage your wealth smarter. The most transparent and easy-to-use investment system for small investors.">
+  <meta property="twitter:image" content="https://bcinvestmentgroup.online/og-logo.png?v=2">
+
+  <!-- JSON-LD Schema for Local SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FinancialService",
+    "name": "BC Invest Asia",
+    "description": "Secure wealth management and investment management system for Malaysian investors.",
+    "url": "https://bcinvestmentgroup.online/",
+    "areaServed": "Malaysia",
+    "currenciesAccepted": "MYR",
+    "logo": "https://bcinvestmentgroup.online/logo.png"
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=v18">
+  <link rel="icon" href="/logo.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BCIG">
+  <link rel="apple-touch-icon" href="/icon-192.png">
 </head>
+
 <body>
+  <!-- Splash Screen -->
+  <div id="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo"><img src="/logo.png" alt="Logo" style="height: 120px; width: auto;"></div>
+      <div class="splash-loader"></div>
+    </div>
+  </div>
+
   <!-- Navigation -->
   <nav class="navbar" id="navbar">
     <div class="nav-brand" id="nav-brand">
-      <span class="nav-logo">💎</span>
-      <span class="nav-title">InvestFlow</span>
+      <span class="nav-logo"><img src="/logo.png" alt="BCIG" style="height: 48px; width: auto;"></span>
     </div>
     <div class="nav-menu" id="nav-menu"></div>
     <div class="nav-user" id="nav-user"></div>
@@ -42,9 +92,25 @@
   </div>
 
   <!-- Scripts -->
-  <script src="/js/app.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/admin.js"></script>
-  <script src="/js/user.js"></script>
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/js/i18n.js?v=v18"></script>
+  <script src="/js/app.js?v=v18"></script>
+  <script src="/js/auth.js?v=v18"></script>
+  <script src="/js/admin.js?v=v18"></script>
+  <script src="/js/user.js?v=v18"></script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('SW Registered!', reg))
+          .catch(err => console.log('SW Reg failed:', err));
+      });
+    }
+  </script>
+  <script src="/js/chat.js?v=v18"></script>
 </body>
+
 </html>

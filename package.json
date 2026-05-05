@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "restart": "ssh -p 65002 -o StrictHostKeyChecking=no u956669014@145.79.25.138 \"cp ~/domains/bcinvestmentgroup.online/public_html/public/js/*.js ~/domains/bcinvestmentgroup.online/public_html/js/ && cp ~/domains/bcinvestmentgroup.online/public_html/public/css/*.css ~/domains/bcinvestmentgroup.online/public_html/css/ && cp ~/domains/bcinvestmentgroup.online/public_html/public/index.html ~/domains/bcinvestmentgroup.online/public_html/index.html && chmod +x ~/domains/bcinvestmentgroup.online/public_html/start_server.sh && bash ~/domains/bcinvestmentgroup.online/public_html/start_server.sh\""
   },
   "engines": {
     "node": ">=18.0.0"
@@ -17,6 +18,10 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "stripe": "^17.5.0"
+    "nodemailer": "^8.0.5",
+    "qrcode": "^1.5.4",
+    "@whiskeysockets/baileys": "^6.7.10",
+    "pino": "^9.0.0",
+    "pdfkit": "^0.15.0"
   }
 }
